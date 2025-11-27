@@ -33,12 +33,15 @@ function parseNumber(value, fallback) {
 
 function readStateFromQuery() {
   const params = new URLSearchParams(window.location.search);
+  const maxDelayParam = params.get("maxDelay");
+  const parsedMax = parseNumber(maxDelayParam, NaN);
+  const maxDelay = maxDelayParam === null || maxDelayParam === "" || !Number.isFinite(parsedMax) ? "" : parsedMax;
   return {
     initialDelay: parseNumber(params.get("initialDelay"), defaultState.initialDelay),
     retries: parseInt(params.get("retries") ?? defaultState.retries, 10) || defaultState.retries,
     multiplier: parseNumber(params.get("multiplier"), defaultState.multiplier),
     jitter: params.get("jitter") === "true",
-    maxDelay: params.get("maxDelay") !== null ? params.get("maxDelay") : defaultState.maxDelay
+    maxDelay
   };
 }
 
@@ -73,6 +76,7 @@ function seededRandom(seed) {
 function computeSchedule(state) {
   const delays = [];
   const cumulative = [];
+  const cap = state.maxDelay === "" ? Infinity : state.maxDelay;
   const seed = Math.floor(
     (state.initialDelay + 17) * (state.retries + 3) * 0.71 +
       state.multiplier * 991 +
@@ -84,9 +88,9 @@ function computeSchedule(state) {
   let total = 0;
   for (let i = 0; i < state.retries; i += 1) {
     const base = state.initialDelay * Math.pow(state.multiplier, i);
-    const capped = state.maxDelay === "" ? base : Math.min(base, state.maxDelay);
-    const jitterSpan = capped * 0.3;
-    const jittered = state.jitter ? Math.max(0, capped - jitterSpan / 2 + rand() * jitterSpan) : capped;
+    const capped = Math.min(base, cap);
+    let jittered = state.jitter ? capped * (0.5 + rand() * 0.5) : capped; // 50-100% of capped
+    jittered = Math.max(0, Math.min(jittered, cap)); // keep within bounds
     const delay = jittered;
     delays.push(delay);
     total += delay;
@@ -196,17 +200,43 @@ function recalc() {
   renderTable(delays, cumulative, metrics.maxCumulative);
 }
 
+async function copyShareLink() {
+  const url = window.location.href;
+  const showToast = () => {
+    toast.classList.add("show");
+    setTimeout(() => toast.classList.remove("show"), 1400);
+  };
+
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast();
+      return;
+    } catch (err) {
+      console.error("Clipboard API failed, falling back", err);
+    }
+  }
+
+  const textarea = document.createElement("textarea");
+  textarea.value = url;
+  textarea.style.position = "fixed";
+  textarea.style.opacity = "0";
+  document.body.appendChild(textarea);
+  textarea.focus();
+  textarea.select();
+  try {
+    const ok = document.execCommand("copy");
+    if (ok) showToast();
+  } catch (err) {
+    console.error("Legacy copy failed", err);
+  } finally {
+    document.body.removeChild(textarea);
+  }
+}
+
 function setupListeners() {
   document.getElementById("configForm").addEventListener("input", recalc);
-  copyBtn.addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      toast.classList.add("show");
-      setTimeout(() => toast.classList.remove("show"), 1400);
-    } catch (err) {
-      console.error("Clipboard failed", err);
-    }
-  });
+  copyBtn.addEventListener("click", copyShareLink);
 }
 
 function init() {

@@ -15,7 +15,6 @@
       <div class="eyebrow">Exponential Backoff</div>
       <h1>Backoff Timing Explorer</h1>
       <p class="lede">Shape and share retry strategies instantly. Tune the parameters, copy a link, and visualize the schedule in real time.</p>
-      <button class="ghost-button" id="copyLink">Copy shareable link</button>
     </header>
 
     <section class="panel">
@@ -42,13 +41,12 @@
         <label class="field switch-field">
           <div class="switch-label">
             <span class="label">Jitter</span>
-            <div class="pill">±30% deterministic jitter</div>
           </div>
           <div class="switch">
             <input type="checkbox" id="jitter">
             <span class="slider"></span>
           </div>
-          <small>Reduces thundering herd with stable randomness.</small>
+          <small>Stable randomness scales each delay to 50-100% of its value.</small>
         </label>
         <label class="field">
           <span class="label">Max delay (ms)</span>
@@ -56,6 +54,16 @@
           <small>Clamp any retry to this delay.</small>
         </label>
       </form>
+    </section>
+
+    <section class="panel share-panel">
+      <div class="panel-header">
+        <div>
+          <h2>Share this setup</h2>
+          <div class="hint">Generates a URL with all current parameters.</div>
+        </div>
+        <button class="primary-button" id="copyLink">Copy shareable link</button>
+      </div>
     </section>
 
     <section class="panel">
@@ -86,7 +94,7 @@
       <div class="panel-header table-header">
         <div>
           <h2>Retry details</h2>
-          <div class="hint">Cumulative progress animates; bars are proportional to the slowest run.</div>
+          <div class="hint">Bars are proportional to the slowest run.</div>
         </div>
         <div class="pill">Live</div>
       </div>
