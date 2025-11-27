@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exponential Backoff Visualizer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <div class="eyebrow">Exponential Backoff</div>
+      <h1>Backoff Timing Explorer</h1>
+      <p class="lede">Shape and share retry strategies instantly. Tune the parameters, copy a link, and visualize the schedule in real time.</p>
+      <button class="ghost-button" id="copyLink">Copy shareable link</button>
+    </header>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Configuration</h2>
+        <div class="hint">Updates and metrics recalculate as you type.</div>
+      </div>
+      <form class="grid config-grid" id="configForm">
+        <label class="field">
+          <span class="label">Initial delay (ms)</span>
+          <input type="number" id="initialDelay" min="0" step="1" inputmode="numeric">
+          <small>Wait before the first retry.</small>
+        </label>
+        <label class="field">
+          <span class="label">Number of retries</span>
+          <input type="number" id="retries" min="0" step="1" inputmode="numeric">
+          <small>Total retries to schedule.</small>
+        </label>
+        <label class="field">
+          <span class="label">Multiplier</span>
+          <input type="number" id="multiplier" min="1" step="0.1" inputmode="decimal">
+          <small>Growth factor per retry.</small>
+        </label>
+        <label class="field switch-field">
+          <div class="switch-label">
+            <span class="label">Jitter</span>
+            <div class="pill">±30% deterministic jitter</div>
+          </div>
+          <div class="switch">
+            <input type="checkbox" id="jitter">
+            <span class="slider"></span>
+          </div>
+          <small>Reduces thundering herd with stable randomness.</small>
+        </label>
+        <label class="field">
+          <span class="label">Max delay (ms)</span>
+          <input type="number" id="maxDelay" min="0" step="1" inputmode="numeric" placeholder="Optional">
+          <small>Clamp any retry to this delay.</small>
+        </label>
+      </form>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Global metrics</h2>
+      </div>
+      <div class="grid metric-grid">
+        <div class="metric-card">
+          <div class="metric-value" id="totalTimeValue">0 ms</div>
+          <div class="metric-label">Total time</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value" id="avgDelayValue">0 ms</div>
+          <div class="metric-label">Average delay</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value" id="medianDelayValue">0 ms</div>
+          <div class="metric-label">Median delay</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value" id="maxDelayValue">0 ms</div>
+          <div class="metric-label">Max delay</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header table-header">
+        <div>
+          <h2>Retry details</h2>
+          <div class="hint">Cumulative progress animates; bars are proportional to the slowest run.</div>
+        </div>
+        <div class="pill">Live</div>
+      </div>
+      <div class="table">
+        <div class="table-row head">
+          <span>Attempt</span>
+          <span>Delay</span>
+          <span>Cumulative</span>
+          <span>Progress</span>
+        </div>
+        <div id="tableBody"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast">Link copied to clipboard</div>
+
+  <script src="script.js"></script>
+</body>
+</html>
